@@ -1,0 +1,14 @@
+{
+  "run_name": "gradient_boosting_trees120_depth4",
+  "algorithm": "gradient_boosting",
+  "params": {
+    "n_estimators": 120,
+    "max_depth": 4,
+    "learning_rate": 0.1,
+    "min_samples_split": 5,
+    "C": 1.0
+  },
+  "f1_score": 0.8908,
+  "test_accuracy": 0.9415,
+  "roc_auc": 0.9851
+}
