@@ -1,0 +1,29 @@
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs & Monitoring
+data/prediction_logs.jsonl
+*.log
+
+# MLflow local runs directory (mlflow.db SQLite file can be tracked)
+mlruns/
+.trash/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

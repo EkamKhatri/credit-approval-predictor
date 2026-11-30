@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Approval & Underwriting Predictor | CSL236</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0c1017;
+            --card-bg: #151c28;
+            --card-border: #232f42;
+            --primary: #38bdf8;
+            --primary-hover: #0ea5e9;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --input-bg: #1e293b;
+            --input-border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+        }
+
+        .header {
+            max-width: 1200px;
+            margin: 0 auto 28px auto;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 20px;
+        }
+
+        .logo-area h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-area p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .badge-bar {
+            display: flex;
+            gap: 10px;
+        }
+
+        .badge {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 28px;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .preset-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .btn-preset {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-muted);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-preset:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .label-hint {
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        input, select {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-submit {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 13px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.15s, opacity 0.2s;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:active {
+            transform: translateY(1px);
+        }
+
+        /* Result Panel */
+        .result-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 380px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .result-empty svg {
+            width: 48px;
+            height: 48px;
+            stroke: #475569;
+            margin-bottom: 12px;
+        }
+
+        .decision-banner {
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .decision-approved {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .decision-approved h2 {
+            color: var(--success);
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .decision-rejected {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .decision-rejected h2 {
+            color: var(--danger);
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .metric-box {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .tips-container {
+            margin-top: 16px;
+        }
+
+        .tips-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tip-item {
+            background: #192231;
+            border-left: 3px solid var(--primary);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            color: #cbd5e1;
+        }
+
+        .footer {
+            max-width: 1200px;
+            margin: 32px auto 0 auto;
+            text-align: center;
+            font-size: 0.78rem;
+            color: #64748b;
+            border-top: 1px solid var(--card-border);
+            padding-top: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo-area">
+            <h1>Credit Approval & Underwriting AI</h1>
+            <p>CSL236 End-Term Project • The NorthCap University</p>
+        </div>
+        <div class="badge-bar">
+            <span class="badge">Model: Gradient Boosting (F1: 89.1%)</span>
+            <span class="badge">API: FastAPI + Pydantic</span>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Form Section -->
+        <section class="card">
+            <div class="card-title">
+                <span>Applicant Underwriting Form</span>
+            </div>
+
+            <div class="preset-buttons">
+                <button type="button" class="btn-preset" onclick="loadPreset('prime')">⚡ Prime Applicant (Approved)</button>
+                <button type="button" class="btn-preset" onclick="loadPreset('subprime')">⚠️ Subprime Applicant (Rejected)</button>
+            </div>
+
+            <form id="creditForm" onsubmit="handlePrediction(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="person_age">Age (Years) <span class="label-hint">18–100</span></label>
+                        <input type="number" id="person_age" required min="18" max="100" value="32">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="person_income">Annual Income ($) <span class="label-hint">≥ $1,000</span></label>
+                        <input type="number" id="person_income" required min="1000" step="500" value="75000" oninput="updateDTI()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="person_home_ownership">Home Ownership</label>
+                        <select id="person_home_ownership" required>
+                            <option value="RENT">RENT</option>
+                            <option value="MORTGAGE" selected>MORTGAGE</option>
+                            <option value="OWN">OWN</option>
+                            <option value="OTHER">OTHER</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="person_emp_length">Employment Length (Years) <span class="label-hint">0–60</span></label>
+                        <input type="number" id="person_emp_length" required min="0" max="60" step="0.5" value="6.0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loan_intent">Loan Intent</label>
+                        <select id="loan_intent" required>
+                            <option value="PERSONAL">PERSONAL</option>
+                            <option value="EDUCATION">EDUCATION</option>
+                            <option value="MEDICAL">MEDICAL</option>
+                            <option value="VENTURE">VENTURE</option>
+                            <option value="HOMEIMPROVEMENT" selected>HOMEIMPROVEMENT</option>
+                            <option value="DEBTCONSOLIDATION">DEBTCONSOLIDATION</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loan_grade">Credit Grade <span class="label-hint">A (low risk) to F</span></label>
+                        <select id="loan_grade" required>
+                            <option value="A">Grade A</option>
+                            <option value="B" selected>Grade B</option>
+                            <option value="C">Grade C</option>
+                            <option value="D">Grade D</option>
+                            <option value="E">Grade E</option>
+                            <option value="F">Grade F</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loan_amnt">Loan Amount ($) <span class="label-hint">500–100,000</span></label>
+                        <input type="number" id="loan_amnt" required min="500" max="100000" step="500" value="12000" oninput="updateDTI()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loan_int_rate">Interest Rate (%) <span class="label-hint">1.0–40.0%</span></label>
+                        <input type="number" id="loan_int_rate" required min="1.0" max="40.0" step="0.1" value="9.8">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loan_percent_income">Debt-to-Income (DTI) <span class="label-hint">Auto-calculated</span></label>
+                        <input type="number" id="loan_percent_income" required min="0.01" max="1.50" step="0.01" value="0.16">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cb_person_default_on_file">Past Bureau Default?</label>
+                        <select id="cb_person_default_on_file" required>
+                            <option value="N" selected>No (N)</option>
+                            <option value="Y">Yes (Y)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="cb_person_cred_hist_length">Credit Bureau History Length (Years) <span class="label-hint">0–50</span></label>
+                        <input type="number" id="cb_person_cred_hist_length" required min="0" max="50" value="8">
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-submit">⚡ Evaluate Application</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Result Section -->
+        <section class="card" id="resultCard">
+            <div class="card-title">
+                <span>Underwriting Assessment</span>
+            </div>
+
+            <div id="resultPlaceholder" class="result-empty">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" />
+                </svg>
+                <p>Fill out the application or choose a preset to evaluate credit risk in real time.</p>
+            </div>
+
+            <div id="resultContent" style="display: none;">
+                <div id="decisionBanner" class="decision-banner">
+                    <h2 id="decisionText">APPROVED</h2>
+                    <p id="riskLevelText" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Risk Level: LOW</p>
+                </div>
+
+                <div class="metrics-row">
+                    <div class="metric-box">
+                        <div class="metric-label">Default Risk</div>
+                        <div class="metric-value" id="defaultRiskVal" style="color: var(--danger);">12.4%</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label" id="confidenceLabel">Decision Confidence</div>
+                        <div class="metric-value" id="confidenceVal" style="color: var(--success);">87.6%</div>
+                    </div>
+                </div>
+
+                <div class="tips-container">
+                    <div class="tips-title">💡 Underwriter Advisory Tips</div>
+                    <div id="tipsList"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        Team: Srishti Sarkar (24csu351) • Ekam Khatri (24csu335) • Akshit Sharma (24csu363) | B.Tech CSE, 5th Sem
+    </footer>
+
+    <script>
+        function updateDTI() {
+            const income = parseFloat(document.getElementById('person_income').value) || 0;
+            const loan = parseFloat(document.getElementById('loan_amnt').value) || 0;
+            if (income > 0) {
+                const ratio = Math.round((loan / income) * 100) / 100;
+                document.getElementById('loan_percent_income').value = ratio;
+            }
+        }
+
+        function loadPreset(type) {
+            if (type === 'prime') {
+                document.getElementById('person_age').value = 35;
+                document.getElementById('person_income').value = 95000;
+                document.getElementById('person_home_ownership').value = 'MORTGAGE';
+                document.getElementById('person_emp_length').value = 8.0;
+                document.getElementById('loan_intent').value = 'HOMEIMPROVEMENT';
+                document.getElementById('loan_grade').value = 'A';
+                document.getElementById('loan_amnt').value = 12000;
+                document.getElementById('loan_int_rate').value = 6.5;
+                document.getElementById('loan_percent_income').value = 0.13;
+                document.getElementById('cb_person_default_on_file').value = 'N';
+                document.getElementById('cb_person_cred_hist_length').value = 12;
+            } else if (type === 'subprime') {
+                document.getElementById('person_age').value = 23;
+                document.getElementById('person_income').value = 22000;
+                document.getElementById('person_home_ownership').value = 'RENT';
+                document.getElementById('person_emp_length').value = 0.5;
+                document.getElementById('loan_intent').value = 'DEBTCONSOLIDATION';
+                document.getElementById('loan_grade').value = 'E';
+                document.getElementById('loan_amnt').value = 15000;
+                document.getElementById('loan_int_rate').value = 18.5;
+                document.getElementById('loan_percent_income').value = 0.68;
+                document.getElementById('cb_person_default_on_file').value = 'Y';
+                document.getElementById('cb_person_cred_hist_length').value = 2;
+            }
+        }
+
+        async function handlePrediction(event) {
+            event.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = 'Evaluating...';
+
+            const payload = {
+                person_age: parseInt(document.getElementById('person_age').value),
+                person_income: parseFloat(document.getElementById('person_income').value),
+                person_home_ownership: document.getElementById('person_home_ownership').value,
+                person_emp_length: parseFloat(document.getElementById('person_emp_length').value),
+                loan_intent: document.getElementById('loan_intent').value,
+                loan_grade: document.getElementById('loan_grade').value,
+                loan_amnt: parseFloat(document.getElementById('loan_amnt').value),
+                loan_int_rate: parseFloat(document.getElementById('loan_int_rate').value),
+                loan_percent_income: parseFloat(document.getElementById('loan_percent_income').value),
+                cb_person_default_on_file: document.getElementById('cb_person_default_on_file').value,
+                cb_person_cred_hist_length: parseInt(document.getElementById('cb_person_cred_hist_length').value)
+            };
+
+            try {
+                const res = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    alert('Validation Error (HTTP ' + res.status + '): ' + JSON.stringify(err.detail));
+                    return;
+                }
+
+                const data = await res.json();
+                displayResult(data);
+            } catch (err) {
+                alert('Request failed: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '⚡ Evaluate Application';
+            }
+        }
+
+        function displayResult(data) {
+            document.getElementById('resultPlaceholder').style.display = 'none';
+            document.getElementById('resultContent').style.display = 'block';
+
+            const banner = document.getElementById('decisionBanner');
+            const decisionText = document.getElementById('decisionText');
+            const riskLevelText = document.getElementById('riskLevelText');
+
+            if (data.decision === 'APPROVED') {
+                banner.className = 'decision-banner decision-approved';
+                decisionText.innerText = 'APPROVED';
+                riskLevelText.innerText = 'Risk Level: ' + data.risk_level + ' (Low Default Risk)';
+                document.getElementById('confidenceLabel').innerText = 'Approval Confidence';
+                document.getElementById('confidenceVal').style.color = 'var(--success)';
+            } else {
+                banner.className = 'decision-banner decision-rejected';
+                decisionText.innerText = 'REJECTED (HIGH RISK)';
+                riskLevelText.innerText = 'Risk Level: ' + data.risk_level + ' (Elevated Default Probability)';
+                document.getElementById('confidenceLabel').innerText = 'Rejection Confidence';
+                document.getElementById('confidenceVal').style.color = 'var(--danger)';
+            }
+
+            document.getElementById('defaultRiskVal').innerText = (data.default_probability * 100).toFixed(1) + '%';
+            document.getElementById('confidenceVal').innerText = (data.approval_confidence * 100).toFixed(1) + '%';
+
+            const tipsList = document.getElementById('tipsList');
+            tipsList.innerHTML = '';
+            data.rule_based_tips.forEach(tip => {
+                const div = document.createElement('div');
+                div.className = 'tip-item';
+                div.innerText = tip;
+                tipsList.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
