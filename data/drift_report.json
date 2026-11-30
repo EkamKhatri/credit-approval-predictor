@@ -1,0 +1,78 @@
+{
+  "timestamp": "2026-11-20T14:02:37.954433",
+  "baseline_samples": 3250,
+  "production_samples": 57,
+  "drift_detected_count": 7,
+  "features": [
+    {
+      "feature": "person_age",
+      "baseline_mean": 29.1,
+      "baseline_std": 8.56,
+      "prod_mean": 34.0,
+      "prod_std": 9.08,
+      "ks_statistic": 0.4867,
+      "p_value": 0.0,
+      "drift_flag": true
+    },
+    {
+      "feature": "person_income",
+      "baseline_mean": 62434.22,
+      "baseline_std": 36088.79,
+      "prod_mean": 374640.35,
+      "prod_std": 1682001.29,
+      "ks_statistic": 0.3669,
+      "p_value": 0.0,
+      "drift_flag": true
+    },
+    {
+      "feature": "person_emp_length",
+      "baseline_mean": 3.66,
+      "baseline_std": 3.45,
+      "prod_mean": 6.8,
+      "prod_std": 5.43,
+      "ks_statistic": 0.4962,
+      "p_value": 0.0,
+      "drift_flag": true
+    },
+    {
+      "feature": "loan_amnt",
+      "baseline_mean": 9805.32,
+      "baseline_std": 5150.33,
+      "prod_mean": 12631.58,
+      "prod_std": 1396.83,
+      "ks_statistic": 0.6554,
+      "p_value": 0.0,
+      "drift_flag": true
+    },
+    {
+      "feature": "loan_int_rate",
+      "baseline_mean": 12.0,
+      "baseline_std": 4.19,
+      "prod_mean": 11.26,
+      "prod_std": 8.02,
+      "ks_statistic": 0.5953,
+      "p_value": 0.0,
+      "drift_flag": true
+    },
+    {
+      "feature": "loan_percent_income",
+      "baseline_mean": 0.21,
+      "baseline_std": 0.16,
+      "prod_mean": 0.58,
+      "prod_std": 0.42,
+      "ks_statistic": 0.5152,
+      "p_value": 0.0,
+      "drift_flag": true
+    },
+    {
+      "feature": "cb_person_cred_hist_length",
+      "baseline_mean": 9.21,
+      "baseline_std": 7.97,
+      "prod_mean": 10.79,
+      "prod_std": 6.91,
+      "ks_statistic": 0.3836,
+      "p_value": 0.0,
+      "drift_flag": true
+    }
+  ]
+}
